@@ -1,0 +1,31 @@
+<!Doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>京葉線の駅</title>
+</head>
+<body>
+  <h2>京葉線の駅の一覧</h2>
+  <p><a href="/public/keiyo2_add.html">駅を新規登録する</a></p>
+  <table border="1">
+    <tr><th>ID</th><th>駅コード</th><th>駅名</th><th>乗り換え線</th><th>乗降客数</th><th>東京駅からの距離(km)</th><th>操作</th></tr>
+    <% for( let row of data ) { %>
+      <tr>
+        <td><%= row.id %></td>
+        <td><%= row.code %></td>
+        <td><a href="/keiyo2/<%= row.id %>"><%= row.name %></a></td>
+        <td><%= row.change %></td>
+        <td><%= row.passengers %></td>
+        <td><%= row.distance %></td>
+        <td>
+          <a href="/keiyo2/edit/<%= row.id %>">編集</a>
+          <form action="/keiyo2/delete/<%= row.id %>" method="POST" style="display:inline"
+                onsubmit="return confirm('<%= row.name %>を削除しますか？')">
+            <button type="submit">削除</button>
+          </form>
+        </td>
+      </tr>
+    <% } %>
+  </table>
+</body>
+</html>

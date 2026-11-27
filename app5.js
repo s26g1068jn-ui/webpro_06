@@ -3,6 +3,7 @@ const app = express();
 
 app.set('view engine', 'ejs');
 app.use("/public", express.static(__dirname + "/public"));
+app.use(express.urlencoded({ extended: true })); // POSTされたフォームの値を req.body で受け取る
 
 let station = [
   { id:1, code:"JE01", name:"東京駅"},
@@ -23,15 +24,70 @@ let station2 = [
   { id:7, code:"JE18", name:"蘇我駅", change:"内房線，外房線", passengers:31328, distance:43.0 },
 ];
 
+// ---------- keiyo2 の CRUD ----------
+
+// 入力値のチェックと型変換（passengers, distance は数値にする）
+function parseStation( body ) {
+  const code = String( body.code || "" ).trim();
+  const name = String( body.name || "" ).trim();
+  const change = String( body.change || "" ).trim(); // 乗り換えなしの駅もあるので空でもOK
+  const passengers = Number( body.passengers );
+  const distance = Number( body.distance );
+  if( !code || !name ) return null;
+  if( !Number.isFinite( passengers ) || !Number.isFinite( distance ) ) return null;
+  return { code, name, change, passengers, distance };
+}
+
+// IDから駅を探す（配列の添字ではなくIDで引く）
+function findStation( id ) {
+  return station2.find( row => row.id === Number( id ) );
+}
+
+// 一覧 (Read)
 app.get("/keiyo2", (req, res) => {
   // 本来ならここにDBとのやり取りが入る
   res.render('keiyo2', {data: station2} );
 });
 
-app.get("/keiyo2/:number", (req, res) => {
-  // 本来ならここにDBとのやり取りが入る
-  const number = req.params.number;
-  const detail = station2[ number ];
+// 新規登録 (Create) : フォームは public/keiyo2_add.html
+app.post("/keiyo2_add", (req, res) => {
+  const input = parseStation( req.body );
+  if( input === null ) return res.status(400).send("入力が正しくありません");
+  // IDは自動採番（今ある最大のID + 1）
+  const id = station2.reduce( (max, row) => Math.max( max, row.id ), 0 ) + 1;
+  station2.push( { id, ...input } );
+  res.redirect("/keiyo2"); // リロードしても二重登録されないようリダイレクトする
+});
+
+// 編集フォーム (Update 1/2)  ※ "/keiyo2/:id" より前に書くこと
+app.get("/keiyo2/edit/:id", (req, res) => {
+  const detail = findStation( req.params.id );
+  if( !detail ) return res.status(404).send("その駅は見つかりません");
+  res.render('keiyo2_edit', {data: detail} );
+});
+
+// 更新 (Update 2/2)
+app.post("/keiyo2/update/:id", (req, res) => {
+  const detail = findStation( req.params.id );
+  if( !detail ) return res.status(404).send("その駅は見つかりません");
+  const input = parseStation( req.body );
+  if( input === null ) return res.status(400).send("入力が正しくありません");
+  Object.assign( detail, input );
+  res.redirect("/keiyo2/" + detail.id);
+});
+
+// 削除 (Delete)
+app.post("/keiyo2/delete/:id", (req, res) => {
+  const index = station2.findIndex( row => row.id === Number( req.params.id ) );
+  if( index === -1 ) return res.status(404).send("その駅は見つかりません");
+  station2.splice( index, 1 );
+  res.redirect("/keiyo2");
+});
+
+// 詳細 (Read)  ※ 固定パスのルートより後ろに書くこと
+app.get("/keiyo2/:id", (req, res) => {
+  const detail = findStation( req.params.id );
+  if( !detail ) return res.status(404).send("その駅は見つかりません");
   res.render('keiyo2_detail', {data: detail} );
 });
 
@@ -49,8 +105,6 @@ app.get("/keiyo_add", (req, res) => {
     res.render('db1', { data: station });
 
 });
-
-
 
 app.get("/hello1", (req, res) => {
   const message1 = "Hello world";
