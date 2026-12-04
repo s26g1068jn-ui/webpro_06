@@ -91,7 +91,7 @@ stateDiagram-v2
 
 - 追加フォーム（`public/disney_add.html`）から`code`，`name`，`change`，`passengers`，`distance`を受け取る．
 - 入力チェックに失敗した場合は`400`を返す．
-- IDを自動採番して`station2`の末尾に追加し，`/disney`へリダイレクトする．
+- IDを自動採番して`Disney`の末尾に追加し，`/disney`へリダイレクトする．
 - リダイレクトにより，ブラウザをリロードしても二重登録されない．
 
 ### 4.4 編集画面（GET /disney/edit/:id）
