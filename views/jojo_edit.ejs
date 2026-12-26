@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title><%= data.name %>を編集</title>
+</head>
+<body>
+  <h2><%= data.name %>を編集する</h2>
+  <form action="/jojo/<%= data.id %>?_method=PUT" method="POST">
+    <p>ID: <%= data.id %></p>
+    <p><label for="name">名前</label>
+    <input type="text" name="name" id="name" value="<%= data.name %>" required></p>
+    <p><label for="bu">部</label>
+    <input type="number" name="bu" id="bu" value="<%= data.bu %>" min="1" step="1" required></p>
+    <p><label for="sutand">スタンド</label>
+    <input type="text" name="sutand" id="sutand" value="<%= data.sutand %>" required></p>
+    <input type="submit" value="更新">
+  </form>
+  <p><a href="/jojo/<%= data.id %>">詳細に戻る</a> / <a href="/jojo">一覧に戻る</a></p>
+</body>
+</html>

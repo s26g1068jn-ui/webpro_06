@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title><%= data.name %>を編集</title>
+</head>
+<body>
+  <h2><%= data.name %>を編集する</h2>
+  <form action="/girl/<%= data.id %>?_method=PUT" method="POST">
+    <p>ID: <%= data.id %></p>
+    <p><label for="name">名前</label>
+    <input type="text" name="name" id="name" value="<%= data.name %>" required></p>
+    <p><label for="sakuhin">作品名</label>
+    <input type="text" name="sakuhin" id="sakuhin" value="<%= data.sakuhin %>" required></p>
+    <p><label for="age">年齢</label>
+    <input type="text" name="age" id="age" value="<%= data.age %>" required></p>
+    <input type="submit" value="更新">
+  </form>
+  <p><a href="/girl/<%= data.id %>">詳細に戻る</a> / <a href="/girl">一覧に戻る</a></p>
+</body>
+</html>

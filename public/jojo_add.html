@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>ジョジョのキャラクターを追加する</title>
+</head>
+<body>
+  <h2>ジョジョのキャラクターを新規登録する</h2>
+  <form action="/jojo" method="POST">
+    <p><label for="name">名前</label>
+    <input type="text" name="name" id="name" required></p>
+    <p><label for="bu">部</label>
+    <input type="number" name="bu" id="bu" min="1" step="1" required></p>
+    <p><label for="sutand">スタンド</label>
+    <input type="text" name="sutand" id="sutand" required></p>
+    <input type="submit" value="登録">
+  </form>
+  <p><a href="/jojo">一覧に戻る</a></p>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!Doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>ディズニーのアトラクション</title>
+</head>
+<body>
+  <h2>アトラクション一覧</h2>
+  <p><a href="/">ホームに戻る</a></p>
+  <p><a href="/disney/create">アトラクションを新規登録する</a></p>
+  <table border="1">
+    <tr><th>ID</th><th>アトラクション名</th><th>平均待ち時間</th><th>パーク</th><th>操作</th></tr>
+    <% for( let row of data ) { %>
+      <tr>
+        <td><%= row.id %></td>
+        <td><a href="/disney/<%= row.id %>"><%= row.name %></a></td>
+        <td><%= row.time %></td>
+        <td><%= row.park %></td>
+        <td>
+          <a href="/disney/edit/<%= row.id %>">編集</a>
+          <form action="/disney/<%= row.id %>?_method=DELETE" method="POST" style="display:inline"
+                data-name="<%= row.name %>" onsubmit="return confirm(this.dataset.name + 'を削除しますか？')">
+            <button type="submit">削除</button>
+          </form>
+        </td>
+      </tr>
+    <% } %>
+  </table>
+</body>
+</html>

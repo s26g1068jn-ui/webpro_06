@@ -1,0 +1,28 @@
+<!Doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title><%= data.name %>を編集</title>
+</head>
+<body>
+  <h2><%= data.name %>を編集する</h2>
+  <form action="/disney/<%= data.id %>?_method=PUT" method="POST">
+    <p>ID: <%= data.id %></p>
+
+    <p><label for="name">アトラクション名</label>
+    <input type="text" name="name" id="name" value="<%= data.name %>" required></p>
+
+    <p><label for="time">平均待ち時間</label>
+    <input type="number" name="time" id="time" value="<%= data.time %>" min="0" required></p>
+
+    <p><label for="park">パーク</label>
+    <select name="park" id="park">
+      <option value="ランド" <%= data.park === 'ランド' ? 'selected' : '' %>>ランド</option>
+      <option value="シー" <%= data.park === 'シー' ? 'selected' : '' %>>シー</option>
+    </select></p>
+
+    <input type="submit" value="更新">
+  </form>
+  <p><a href="/disney/<%= data.id %>">詳細に戻る</a> / <a href="/disney">アトラクション一覧に戻る</a></p>
+</body>
+</html>

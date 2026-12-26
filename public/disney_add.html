@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>アトラクションを追加する</title>
+</head>
+<body>
+    <h2>アトラクションを新規登録する</h2>
+    <form action="/disney" method="POST">
+
+        <p><label for="name">アトラクション名</label>
+        <input type="text" name="name" id="name" required></p>
+
+        <p><label for="time">平均待ち時間</label>
+        <input type="number" name="time" id="time" min="0" required></p>
+
+        <p><label for="park">パーク</label>
+        <select name="park" id="park">
+      <option value="ランド" >ランド</option>
+      <option value="シー" >シー</option>
+    </select></p>
+
+        <input type="submit" value="登録">
+    </form>
+    <p><a href="/disney">アトラクション一覧に戻る</a></p>
+</body>
+</html>

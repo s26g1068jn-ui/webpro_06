@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>キャラクターを追加する</title>
+</head>
+<body>
+  <h2>キャラクターを新規登録する</h2>
+  <form action="/girl" method="POST">
+    <p><label for="name">名前</label>
+    <input type="text" name="name" id="name" required></p>
+    <p><label for="sakuhin">作品名</label>
+    <input type="text" name="sakuhin" id="sakuhin" required></p>
+    <p><label for="age">年齢</label>
+    <input type="text" name="age" id="age" required></p>
+    <input type="submit" value="登録">
+  </form>
+  <p><a href="/girl">一覧に戻る</a></p>
+</body>
+</html>

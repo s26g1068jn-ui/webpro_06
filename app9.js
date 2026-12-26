@@ -1,4 +1,4 @@
-const { name } = require("ejs");
+"use strict";
 const express = require("express");
 const app = express();
 
@@ -6,204 +6,249 @@ app.set('view engine', 'ejs');
 app.use("/public", express.static(__dirname + "/public"));
 app.use(express.urlencoded({ extended: true })); // POSTされたフォームの値を req.body で受け取る
 
-let station = [
-  { id:1, code:"JE01", name:"東京駅"},
-  { id:2, code:"JE07", name:"舞浜駅"},
-  { id:3, code:"JE12", name:"新習志野駅"},
-  { id:4, code:"JE13", name:"幕張豊砂駅"},
-  { id:5, code:"JE14", name:"海浜幕張駅"},
-  { id:6, code:"JE05", name:"新浦安駅"},
-];
+// HTMLのフォームは GET と POST しか送れないため，
+// URLに ?_method=PUT や ?_method=DELETE が付いた POST は PUT / DELETE として扱う
+app.use((req,res,next)=>{
+  const method = req.query._method;
+  if(req.method === "POST" && (method === "PUT" || method === "DELETE")) req.method = method;
+  next();
+});
 
-let station2 = [
-  { id:1, code:"JE01", name:"東京駅", change:"総武本線，中央線，etc", passengers:403831, distance:0 },
-  { id:2, code:"JE02", name:"八丁堀駅", change:"日比谷線", passengers:31071, distance:1.2 },
-  { id:3, code:"JE05", name:"新木場駅", change:"有楽町線，りんかい線", passengers:67206, distance:7.4 },
-  { id:4, code:"JE07", name:"舞浜駅", change:"舞浜リゾートライン", passengers:76156,distance:12.7 },
-  { id:5, code:"JE12", name:"新習志野駅", change:"", passengers:11655, distance:28.3 },
-  { id:6, code:"JE17", name:"千葉みなと駅", change:"千葉都市モノレール", passengers:16602, distance:39.0 },
-  { id:7, code:"JE18", name:"蘇我駅", change:"内房線，外房線", passengers:31328, distance:43.0 },
-];
 
 let Disney =[
-    {id:1,name:"スプラッシュマウンテン",time:"60",park:'ランド'},
-    {id:2,name:"ビッグサンダー・マウンテン",time:"55",park:'ランド'}
+    {id:1,name:"スプラッシュマウンテン",time:60,park:'ランド'},
+    {id:2,name:"ビッグサンダー・マウンテン",time:55,park:'ランド'}
 ];
+
+let girl =[
+  {id:1,name:"ハウメア",sakuhin:"炎炎の消防隊",age:"17"},
+  {id:2,name:"七草ナズナ",sakuhin:"よふかしのうた",age:"??"},
+  {id:3,name:"惣流・アスカ・ラングレー",sakuhin:"エヴァンゲリオン",age:"14"},
+  {id:4,name:"和栗薫子",sakuhin:"薫る花は凛と咲く",age:"16"},
+  {id:5,name:"四谷みこ",sakuhin:"みえる子ちゃん",age:"15~18"},
+  {id:6,name:"早坂愛",sakuhin:"かぐや様は告らせたい",age:"17"},
+  {id:7,name:"ラム",sakuhin:"Re:ゼロから始める異世界生活",age:"17"},
+  {id:8,name:"霧嶋董香",sakuhin:"東京喰種",age:"17"},
+  {id:9,name:"耳郎響香",sakuhin:"僕のヒーローアカデミア",age:"17"},
+
+]
+
+let jojo =[
+  {id:1,name:"ジョナサンジョースター",bu:1,sutand:"無し"},
+  
+]
 // ---------- Disney の CRUD ----------
-// 入力値のチェックと型変換(timeは数値にする)
+
+// Disney入力値のチェックと型変換(timeは数値にする)
 function parseDisney(body){
-    const code = 
-}
-// ---------- keiyo2 の CRUD ----------
-
-// 入力値のチェックと型変換（passengers, distance は数値にする）
-function parseStation( body ) {
-  const code = String( body.code || "" ).trim();
-  const name = String( body.name || "" ).trim();
-  const change = String( body.change || "" ).trim(); // 乗り換えなしの駅もあるので空でもOK
-  const passengers = Number( body.passengers );
-  const distance = Number( body.distance );
-  if( !code || !name ) return null;
-  if( !Number.isFinite( passengers ) || !Number.isFinite( distance ) ) return null;
-  return { code, name, change, passengers, distance };
+    const name = String(body.name ||"").trim();
+    const timeText = String(body.time ?? "").trim(); // 空欄は Number() で 0 になるので先に調べる
+    const time = Number(timeText);
+    const park = String(body.park ||"").trim();
+    if(!name|| !timeText) return null;
+    if(!Number.isFinite(time)|| time<0) return null;
+    if(park !== "ランド" && park !== "シー") return null;
+    return{ name,time,park};
 }
 
-// IDから駅を探す（配列の添字ではなくIDで引く）
-function findStation( id ) {
-  return station2.find( row => row.id === Number( id ) );
+// girl入力値のチェックと型変換
+function parsegirl(body){
+    const name = String(body.name ||"").trim();
+    const sakuhin = String(body.sakuhin ||"").trim();
+    const age = String(body.age ||"").trim(); // "??" や "15~18" もあるので文字列のまま
+    if(!sakuhin|| !name|| !age) return null;
+    return{ name,sakuhin,age};
 }
 
-// 一覧 (Read)
-app.get("/keiyo2", (req, res) => {
-  // 本来ならここにDBとのやり取りが入る
-  res.render('keiyo2', {data: station2} );
+// jojo入力値のチェックと型変換(buは数値にする)
+function parsejojo(body){
+    const name = String(body.name ||"").trim();
+    const bu = Number(body.bu);
+    const sutand = String(body.sutand ||"").trim();
+    if(!name|| !sutand) return null;
+    if(!Number.isInteger(bu)|| bu<1) return null;
+    return{ name,bu,sutand};
+}
+
+// IDからアトラクションを探す（配列の添字ではなくIDで引く）
+function findDisney( id ){
+  return Disney.find( row => row.id === Number( id ) );
+}
+
+// IDから可愛い子を探す（配列の添字ではなくIDで引く）
+function findgirl( id ){
+  return girl.find( row => row.id === Number( id ) );
+}
+// IDからジョジョのキャラを探す
+function findjojo( id ){
+  return jojo.find( row => row.id === Number( id ) );
+}
+
+//ホーム画面
+app.get("/",(req,res)=>{
+  res.render('home');
 });
 
-// 新規登録 (Create) : フォームは public/keiyo2_add.html
-app.post("/keiyo2_add", (req, res) => {
-  const input = parseStation( req.body );
-  if( input === null ) return res.status(400).send("入力が正しくありません");
-  // IDは自動採番（今ある最大のID + 1）
-  const id = station2.reduce( (max, row) => Math.max( max, row.id ), 0 ) + 1;
-  station2.push( { id, ...input } );
-  res.redirect("/keiyo2"); // リロードしても二重登録されないようリダイレクトする
+//一覧(Read)
+//追加画面
+app.get("/disney/create",(req,res)=>{
+  res.sendFile(__dirname + "/public/disney_add.html");
 });
 
-// 編集フォーム (Update 1/2)  ※ "/keiyo2/:id" より前に書くこと
-app.get("/keiyo2/edit/:id", (req, res) => {
-  const detail = findStation( req.params.id );
-  if( !detail ) return res.status(404).send("その駅は見つかりません");
-  res.render('keiyo2_edit', {data: detail} );
+app.get("/disney",(req,res)=>{
+  res.render('disney',{data: Disney});
 });
 
-// 更新 (Update 2/2)
-app.post("/keiyo2/update/:id", (req, res) => {
-  const detail = findStation( req.params.id );
-  if( !detail ) return res.status(404).send("その駅は見つかりません");
-  const input = parseStation( req.body );
-  if( input === null ) return res.status(400).send("入力が正しくありません");
-  Object.assign( detail, input );
-  res.redirect("/keiyo2/" + detail.id);
+//girl一覧(Read)
+//追加画面
+app.get("/girl/create",(req,res)=>{
+  res.sendFile(__dirname + "/public/girl_add.html");
 });
 
-// 削除 (Delete)
-app.post("/keiyo2/delete/:id", (req, res) => {
-  const index = station2.findIndex( row => row.id === Number( req.params.id ) );
-  if( index === -1 ) return res.status(404).send("その駅は見つかりません");
-  station2.splice( index, 1 );
-  res.redirect("/keiyo2");
+app.get("/girl",(req,res)=>{
+  res.render('girl',{data: girl});
 });
 
-// 詳細 (Read)  ※ 固定パスのルートより後ろに書くこと
-app.get("/keiyo2/:id", (req, res) => {
-  const detail = findStation( req.params.id );
-  if( !detail ) return res.status(404).send("その駅は見つかりません");
-  res.render('keiyo2_detail', {data: detail} );
+//新規登録(Create):フォームは　public/disney_add.html
+app.post("/disney",(req,res)=>{
+  const input = parseDisney(req.body);
+  if(input=== null) return res.status(400).send("入力が正しくありません");
+  const id= Disney.reduce( (max,row)=>Math.max(max,row.id),0)+1;
+  Disney.push({id,...input});
+  res.redirect("/disney");
 });
 
-app.get("/keiyo", (req, res) => {
-  // 本来ならここにDBとのやり取りが入る
-  res.render('db1', { data: station });
+//girl新規登録(Create):フォームは　public/girl_add.html
+app.post("/girl",(req,res)=>{
+  const input = parsegirl(req.body);
+  if(input=== null) return res.status(400).send("入力が正しくありません");
+  const id= girl.reduce( (max,row)=>Math.max(max,row.id),0)+1;
+  girl.push({id,...input});
+  res.redirect("/girl");
 });
 
-app.get("/keiyo_add", (req, res) => {
-  let id = req.query.id;
-  let code = req.query.code;
-  let name = req.query.name;
-  let newdata = { id: id, code: code, name: name };
-  station.push( newdata );
-    res.render('db1', { data: station });
 
+//編集フォーム（Update 1/2）
+app.get("/disney/edit/:id",(req,res)=>{
+  const detail=findDisney(req.params.id);
+  if(!detail)return res.status(404).send("そのアトラクションは見つかりません");
+  res.render('disney_edit',{data:detail});
 });
 
-app.get("/hello1", (req, res) => {
-  const message1 = "Hello world";
-  const message2 = "Bon jour";
-  res.render('show', { greet1:message1, greet2:message2});
+//編集フォーム（Update 1/2）
+app.get("/girl/edit/:id",(req,res)=>{
+  const detail=findgirl(req.params.id);
+  if(!detail)return res.status(404).send("その娘は見つかりません");
+  res.render('girl_edit',{data:detail});
 });
 
-app.get("/hello2", (req, res) => {
-  res.render('show', { greet1:"Hello world", greet2:"Bon jour"});
+//更新(Update 2/2)
+app.put("/disney/:id",(req,res)=>{
+  const detail=findDisney(req.params.id);
+  if(!detail)return res.status(404).send("そのアトラクションは見つかりません");
+  const input  = parseDisney(req.body);
+  if(input===null)return res.status(400).send("入力が正しくありません");
+  Object.assign(detail,input);
+  res.redirect("/disney/"+detail.id);
 });
 
-app.get("/icon", (req, res) => {
-  res.render('icon', { filename:"./public/Apple_logo_black.svg", alt:"Apple Logo"});
+
+//削除(Delete)
+app.delete("/disney/:id",(req,res)=>{
+  const index= Disney.findIndex(row=> row.id ===Number(req.params.id));
+  if(index===-1) return res.status(404).send("そのアトラクションは見つかりません");
+  Disney.splice(index,1);
+  res.redirect("/disney");
 });
 
-app.get("/omikuji1", (req, res) => {
-  const num = Math.floor( Math.random() * 6 + 1 );
-  let luck = '';
-  if( num==1 ) luck = '大吉';
-  else if( num==2 ) luck = '中吉';
-
-  res.send( '今日の運勢は' + luck + 'です' );
+//詳細(Read)
+app.get("/disney/:id",(req,res)=>{
+  const detail =findDisney(req.params.id);
+  if( !detail ) return res.status(404).send("そのアトラクションは見つかりません");
+  res.render('disney_detail',{data: detail});
 });
 
-app.get("/omikuji2", (req, res) => {
-  const num = Math.floor( Math.random() * 6 + 1 );
-  let luck = '';
-  if( num==1 ) luck = '大吉';
-  else if( num==2 ) luck = '中吉';
 
-  res.render( 'omikuji2', {result:luck} );
+
+
+
+// ---------- girl の 更新・削除・詳細 ----------
+//更新(Update 2/2)
+app.put("/girl/:id",(req,res)=>{
+  const detail=findgirl(req.params.id);
+  if(!detail)return res.status(404).send("その娘は見つかりません");
+  const input = parsegirl(req.body);
+  if(input===null)return res.status(400).send("入力が正しくありません");
+  Object.assign(detail,input);
+  res.redirect("/girl/"+detail.id);
 });
 
-app.get("/janken", (req, res) => {
-  let hand = req.query.hand;
-  let win = Number( req.query.win );
-  let total = Number( req.query.total );
-  console.log( {hand, win, total});
-  const num = Math.floor( Math.random() * 3 + 1 );
-  let cpu = '';
-  let judgement = '';
-  if( num==1 ) cpu = 'グー';
-  else if( num==2 ) cpu = 'チョキ';
-  else cpu = 'パー';
-  // ここに勝敗の判定を入れる
-  // 以下の数行は人間の勝ちの場合の処理なので，
-  // 判定に沿ってあいこと負けの処理を追加する
-  judgement = '勝ち';
-  win += 1;
-  total += 1;
-  const display = {
-    your: hand,
-    cpu: cpu,
-    judgement: judgement,
-    win: win,
-    total: total
-  }
-  res.render( 'janken', display );
+//削除(Delete)
+app.delete("/girl/:id",(req,res)=>{
+  const index= girl.findIndex(row=> row.id ===Number(req.params.id));
+  if(index===-1) return res.status(404).send("その娘は見つかりません");
+  girl.splice(index,1);
+  res.redirect("/girl");
 });
 
-app.get("/janken2", (req, res) => {
-  const hand = req.query.hand;
-  let win = Number( req.query.win );
-  let total = Number( req.query.total );
-  console.log( {hand, win, total});
-  const hands = ['グー', 'チョキ', 'パー'];
-  const num = Math.floor( Math.random() * 3 );
-  const cpu = hands[num];
-  const you = hands.indexOf( hand );
-  let judgement = '';
-  if( you === -1 ) {
-    // 想定外の値が送られてきた場合は試合として数えない
-    judgement = '手が正しくありません';
-  } else {
-    // 0:グー 1:チョキ 2:パー  (you - cpu + 3) % 3 が 0:あいこ 1:負け 2:勝ち
-    const diff = ( you - num + 3 ) % 3;
-    if( diff === 0 ) judgement = 'あいこ';
-    else if( diff === 2 ) { judgement = '勝ち'; win += 1; }
-    else judgement = '負け';
-    total += 1;
-  }
-  const display = {
-    your: hand,
-    cpu: cpu,
-    judgement: judgement,
-    win: win,
-    total: total
-  }
-  res.render( 'janken2', display );
+//詳細(Read)
+app.get("/girl/:id",(req,res)=>{
+  const detail =findgirl(req.params.id);
+  if( !detail ) return res.status(404).send("その娘は見つかりません");
+  res.render('girl_detail',{data: detail});
+});
+
+// ---------- jojo の 一覧・新規登録・編集フォーム ----------
+//一覧(Read)
+//追加画面
+app.get("/jojo/create",(req,res)=>{
+  res.sendFile(__dirname + "/public/jojo_add.html");
+});
+
+app.get("/jojo",(req,res)=>{
+  res.render('jojo',{data: jojo});
+});
+
+//新規登録(Create):フォームは　public/jojo_add.html
+app.post("/jojo",(req,res)=>{
+  const input = parsejojo(req.body);
+  if(input=== null) return res.status(400).send("入力が正しくありません");
+  const id= jojo.reduce( (max,row)=>Math.max(max,row.id),0)+1;
+  jojo.push({id,...input});
+  res.redirect("/jojo");
+});
+
+//編集フォーム（Update 1/2）
+app.get("/jojo/edit/:id",(req,res)=>{
+  const detail=findjojo(req.params.id);
+  if(!detail)return res.status(404).send("そのキャラは見つかりません");
+  res.render('jojo_edit',{data:detail});
+});
+
+// ---------- jojo の 更新・削除・詳細 ----------
+//更新(Update 2/2)
+app.put("/jojo/:id",(req,res)=>{
+  const detail=findjojo(req.params.id);
+  if(!detail)return res.status(404).send("そのキャラは見つかりません");
+  const input = parsejojo(req.body);
+  if(input===null)return res.status(400).send("入力が正しくありません");
+  Object.assign(detail,input);
+  res.redirect("/jojo/"+detail.id);
+});
+
+//削除(Delete)
+app.delete("/jojo/:id",(req,res)=>{
+  const index= jojo.findIndex(row=> row.id ===Number(req.params.id));
+  if(index===-1) return res.status(404).send("そのキャラは見つかりません");
+  jojo.splice(index,1);
+  res.redirect("/jojo");
+});
+
+//詳細(Read)
+app.get("/jojo/:id",(req,res)=>{
+  const detail =findjojo(req.params.id);
+  if( !detail ) return res.status(404).send("そのキャラは見つかりません");
+  res.render('jojo_detail',{data: detail});
 });
 
 app.listen(8080, () => console.log("Example app listening on port 8080!"));

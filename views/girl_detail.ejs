@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title><%= data.name %></title>
+</head>
+<body>
+  <h2><%= data.name %>の詳細</h2>
+  <table border="1">
+    <tr><th>項目</th><th>データ</th></tr>
+    <tr><td>ID</td><td><%= data.id %></td></tr>
+    <tr><td>名前</td><td><%= data.name %></td></tr>
+    <tr><td>作品名</td><td><%= data.sakuhin %></td></tr>
+    <tr><td>年齢</td><td><%= data.age %></td></tr>
+  </table>
+  <p><a href="/girl/edit/<%= data.id %>">編集する</a></p>
+  <form action="/girl/<%= data.id %>?_method=DELETE" method="POST" style="display:inline"
+            data-name="<%= data.name %>" onsubmit="return confirm(this.dataset.name + 'を削除しますか？')">
+        <button type="submit">削除する</button>
+      </form>
+  <p><a href="/girl">一覧に戻る</a></p>
+</body>
+</html>

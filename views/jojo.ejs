@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>ジョジョのキャラクター一覧</title>
+</head>
+<body>
+  <h2>ジョジョのキャラクター一覧</h2>
+  <p><a href="/">ホームに戻る</a></p>
+  <p><a href="/jojo/create">新規登録する</a></p>
+  <table border="1">
+    <tr><th>ID</th><th>名前</th><th>部</th><th>スタンド</th><th>操作</th></tr>
+    <% for( let row of data ) { %>
+      <tr>
+        <td><%= row.id %></td>
+        <td><a href="/jojo/<%= row.id %>"><%= row.name %></a></td>
+        <td><%= row.bu %></td>
+        <td><%= row.sutand %></td>
+        <td>
+          <a href="/jojo/edit/<%= row.id %>">編集</a>
+          <form action="/jojo/<%= row.id %>?_method=DELETE" method="POST" style="display:inline"
+            data-name="<%= row.name %>" onsubmit="return confirm(this.dataset.name + 'を削除しますか？')">
+        <button type="submit">削除</button>
+      </form>
+        </td>
+      </tr>
+    <% } %>
+  </table>
+</body>
+</html>
